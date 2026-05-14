@@ -1,0 +1,84 @@
+<!-- Loading spinner -->
+@if (loading) {
+  <div class="spinner-overlay">
+    <div class="spinner-border text-warning" style="width:3rem;height:3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="fw-bold mb-0" style="color:var(--patisserie-primary)">
+      <i class="bi bi-shop me-2"></i>Pastry Menu
+    </h2>
+    <small class="text-muted">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }} in catalogue</small>
+  </div>
+  <a routerLink="/add" class="btn btn-patisserie">
+    <i class="bi bi-plus-lg me-1"></i>Add Item
+  </a>
+</div>
+
+@if (!loading && items.length === 0) {
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-emoji-frown fs-1 d-block mb-2"></i>
+    <p>No items found. <a routerLink="/add">Add the first one!</a></p>
+  </div>
+}
+
+@if (items.length > 0) {
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="card-header-patisserie">
+          <tr>
+            <th class="ps-3">Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th class="text-center">Available</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.id) {
+            <tr>
+              <td class="ps-3 fw-semibold">{{ item.name }}</td>
+              <td>
+                <span class="badge text-white" [ngClass]="categoryClass(item.category)">
+                  {{ item.category }}
+                </span>
+              </td>
+              <td>€{{ item.price | number:'1.2-2' }}</td>
+              <td class="text-center">
+                @if (item.isAvailable) {
+                  <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                } @else {
+                  <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+                }
+              </td>
+              <td class="text-end pe-3">
+                <a [routerLink]="['/detail', item.id]" class="btn btn-sm btn-outline-secondary me-1" title="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a [routerLink]="['/edit', item.id]" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="confirmDelete(item)"
+                  [disabled]="deleteInProgress === item.id"
+                  title="Delete">
+                  @if (deleteInProgress === item.id) {
+                    <span class="spinner-border spinner-border-sm"></span>
+                  } @else {
+                    <i class="bi bi-trash"></i>
+                  }
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
